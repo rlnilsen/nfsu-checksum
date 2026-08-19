@@ -67,15 +67,16 @@ local lut = {
 0xbcb4666d, 0xb8757bda, 0xb5365d03, 0xb1f740b4, 
 }
 
+local DATA_SIZE = 63929
+
 --crc32 algorithm reversed from pcsx2 debugger disassembly, see z_un_002bdef8 in nfsu_re.txt
 --calculates crc32 of nbytes bytes from file and the bytes of nbytes itself
 --x is the crc32 seed
-local function checksum(file, nbytes, x)
+local function checksum(data, nbytes, x)
 	for i = 1, nbytes do
-		local data = assert(file:read(1))
-		data = data:byte()
+		local data_byte = data:byte(i)
 		local x1 = x >> 24
-		x1 = x1 ~ data
+		x1 = x1 ~ data_byte
 		x = x << 8
 		x = x ~ lut[x1 + 1]
 		x = x & 0xffffffff
@@ -101,7 +102,9 @@ end
 local function test(filename)
 	local file = assert(io.open(filename, 'rb'))
 	
-	local newcsum = checksum(file, 63929, 0xffffffff)
+	local data = file:read(DATA_SIZE)
+	assert(data and #data == DATA_SIZE, 'unexpected end of file')
+	local newcsum = checksum(data, DATA_SIZE, 0xffffffff)
 	print(("calculated checksum: 0x%08x"):format(newcsum))
 	
 	local oldcsum = assert(file:read(4))

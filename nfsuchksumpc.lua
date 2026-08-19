@@ -25,22 +25,22 @@ int chksum(const unsigned char *savedata)
 }
 ]]
 
-local function checksum(file, nbytes)
-	assert(file)
+local HEADER_SIZE = 0x2f
+local DATA_SIZE = 0xf660
+local CHECKSUM_SIZE = 0x4
+
+local function checksum(data)
+	assert(data)
 	local csum = 0
 	local k = 1
-	for i=1, nbytes do
-		local bt = assert(file:read(1)):byte()
+	for i=1, DATA_SIZE do
+		local bt = data:byte(i)
 		k = (bt + k) % 0xfff1
 		csum = (csum + k) % 0xfff1
 	end
 	csum = (csum << 16) + k
 	return csum
 end
-
-local HEADER_SIZE = 0x2f
-local DATA_SIZE = 0xf660
-local CHECKSUM_SIZE = 0x4
 
 --calculates and prints checksum of nfsu save file
 --also prints checksum stored as last 4 bytes in file
@@ -51,7 +51,9 @@ local function test(filename)
 	--skip header
 	assert(file:read(HEADER_SIZE))
 	
-	local newcsum = checksum(file, DATA_SIZE)
+	local data = file:read(DATA_SIZE)
+	assert(data and #data == DATA_SIZE, 'unexpected end of file')
+	local newcsum = checksum(data)
 	print(("calculated checksum: 0x%08x"):format(newcsum))
 	
 	local oldcsum = assert(file:read(CHECKSUM_SIZE))
