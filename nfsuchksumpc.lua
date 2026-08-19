@@ -61,4 +61,8 @@ local function test(filename)
 	file:close()
 end
 
-test [[test.ugd]]
+local filename = [[test.ugd]]
+if arg and arg[1] then
+	filename = arg[1]
+end
+test(filename)

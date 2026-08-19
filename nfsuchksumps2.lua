@@ -111,4 +111,8 @@ local function test(filename)
 	file:close()
 end
 
-test([[test.nfs]])
+local filename = [[test.nfs]]
+if arg and arg[1] then
+	filename = arg[1]
+end
+test(filename)
